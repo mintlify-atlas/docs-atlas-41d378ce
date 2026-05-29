@@ -1,5 +1,5 @@
 ---
-title: "Batch Transcription with the Transformers Backend"
+title: "Offline Batch Transcription with the Transformers Backend"
 sidebarTitle: "Transformers"
 description: "Run offline batch ASR with Qwen3-ASR using the Hugging Face Transformers backend — minimal setup, no extra dependencies beyond qwen-asr."
 ---
@@ -60,7 +60,7 @@ model = Qwen3ASRModel.from_pretrained(
 </ParamField>
 
 <ParamField path="max_new_tokens" type="int" default="512">
-  Maximum number of tokens the decoder may generate per chunk. Increase this for long audio inputs. The default of `256` from the README example is a conservative choice; `512` is the library default.
+  Maximum number of tokens the decoder may generate per chunk. The library default is `512`. Increase this for very long audio inputs or dense speech; reduce it to speed up inference on short clips.
 </ParamField>
 
 <ParamField path="**kwargs" type="any">
@@ -226,6 +226,6 @@ class ASRTranscription:
     The default of `32` is a reasonable starting point. Reduce it if you hit OOM errors with long recordings. Set it to `-1` to process all audio in one shot when you have ample VRAM and small inputs.
   </Step>
   <Step title="Increase max_new_tokens for long audio">
-    Each chunk is decoded independently. The default `256` tokens is sufficient for roughly 30 seconds of speech at a normal speaking pace. For longer chunks or dense content, raise this value (e.g. `1024`).
+    Each chunk is decoded independently. The default `512` tokens is sufficient for roughly 60 seconds of speech at a normal speaking pace. For longer chunks or dense content, raise this value (e.g. `1024`).
   </Step>
 </Steps>

@@ -114,6 +114,12 @@ If a training run is interrupted, you can resume from any saved checkpoint witho
   Directory where checkpoints are written. Each checkpoint is saved as `{output_dir}/checkpoint-{global_step}` and contains the model weights plus all files needed for inference.
 </ParamField>
 
+### Audio
+
+<ParamField path="--sr" type="int" default="16000">
+  Target sample rate in Hz for audio loading. All WAV files are resampled to this rate by `librosa` before being passed to the model's processor. The Qwen3-ASR processor expects 16,000 Hz, so this value should not normally be changed.
+</ParamField>
+
 ### Training Hyperparameters
 
 <ParamField path="--batch_size" type="int" default="32">

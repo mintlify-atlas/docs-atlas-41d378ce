@@ -1,5 +1,5 @@
 ---
-title: "Launch a Local Qwen3-ASR Web Demo with Gradio"
+title: "Launch the Qwen3-ASR Gradio and Streaming Web Demos"
 sidebarTitle: "Web Demo"
 description: "Run a Gradio or Flask-based local web demo for Qwen3-ASR with support for multiple backends, timestamps, HTTPS, and real-time streaming."
 ---
@@ -38,6 +38,7 @@ Then open `http://<your-ip>:8000` in a browser, or use port forwarding in VS Cod
 | `--ssl-certfile` | `None` | Path to SSL certificate file (enables HTTPS). |
 | `--ssl-keyfile` | `None` | Path to SSL private key file (enables HTTPS). |
 | `--no-ssl-verify` | — | Disable SSL certificate verification (useful for self-signed certs). |
+| `--share` | `false` | Create a public Gradio share link (disabled by default). |
 | `--concurrency` | `16` | Gradio queue concurrency limit. |
 
 ## Choosing a Backend

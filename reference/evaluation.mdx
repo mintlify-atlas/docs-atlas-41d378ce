@@ -1,7 +1,7 @@
 ---
 title: "Qwen3-ASR Benchmark Results and Evaluation Methodology"
 sidebarTitle: "Evaluation"
-description: "Detailed benchmark tables for Qwen3-ASR-1.7B and 0.6B covering English, Chinese, multilingual, singing, and forced-alignment evaluations with comparison models."
+description: "Benchmark tables for Qwen3-ASR-1.7B, 0.6B, and ForcedAligner-0.6B: WER on English, Chinese, multilingual, singing, and AAS on forced-alignment benchmarks."
 ---
 
 This page presents the full evaluation results for Qwen3-ASR-1.7B, Qwen3-ASR-0.6B, and Qwen3-ForcedAligner-0.6B across public and internal benchmarks. Results span English ASR, Chinese Mandarin and dialect ASR, multilingual ASR, language identification, singing voice and song transcription, and forced alignment accuracy.
@@ -28,7 +28,7 @@ All models were evaluated with `dtype=torch.bfloat16` and `max_new_tokens=1024` 
 
 Lower WER is better. **Bold** indicates the best result among the models compared.
 
-| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | FunASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
+| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | Fun-ASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
 |---|---|---|---|---|---|---|---|
 | LibriSpeech clean \| other | **1.39** \| 3.75 | 2.89 \| 3.56 | 2.78 \| 5.70 | 1.51 \| 3.97 | 1.68 \| 4.03 | 2.11 \| 4.55 | 1.63 \| **3.38** |
 | GigaSpeech | 25.50 | 9.37 | 9.55 | 9.76 | — | 8.88 | **8.45** |
@@ -44,7 +44,7 @@ Qwen3-ASR-1.7B achieves the best published result on LibriSpeech `other`, GigaSp
 
 ## Chinese ASR Benchmarks (WER ↓)
 
-| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | FunASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
+| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | Fun-ASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
 |---|---|---|---|---|---|---|---|
 | WenetSpeech net \| meeting | 15.30 \| 32.27 | 14.43 \| 13.47 | N/A | 9.86 \| 19.11 | 6.35 \| — | 5.97 \| 6.88 | **4.97** \| **5.88** |
 | AISHELL-2-test | 4.24 | 11.62 | 2.85 | 5.06 | — | 3.15 | **2.71** |
@@ -54,7 +54,7 @@ Qwen3-ASR-1.7B achieves the best published result on LibriSpeech `other`, GigaSp
 
 ### Chinese Dialect Benchmarks (WER ↓)
 
-| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | FunASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
+| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | Fun-ASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
 |---|---|---|---|---|---|---|---|
 | KeSpeech | 26.87 | 24.71 | 5.27 | 28.79 | — | 7.08 | **5.10** |
 | Fleurs-yue | 4.98 | 9.43 | 4.98 | 9.18 | — | 5.79 | **3.98** |
@@ -65,7 +65,7 @@ Qwen3-ASR-1.7B achieves the best published result on LibriSpeech `other`, GigaSp
 
 ### Internal Chinese Benchmarks (WER ↓)
 
-| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | FunASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
+| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | Fun-ASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
 |---|---|---|---|---|---|---|---|
 | Elders & Kids | 14.27 | 36.93 | 4.17 | 10.61 | 4.54 | 4.48 | **3.81** |
 | ExtremeNoise | 36.11 | 29.06 | 17.04 | 63.17 | 36.55 | 17.88 | **16.17** |
@@ -76,7 +76,7 @@ Qwen3-ASR-1.7B achieves the best published result on LibriSpeech `other`, GigaSp
 
 ### Accented English (WER ↓)
 
-| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | FunASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
+| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR | Whisper-large-v3 | Fun-ASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
 |---|---|---|---|---|---|---|---|
 | Dialog-Accented English (avg. 16 accents) | 28.56 | 23.85 | 20.41 | 21.30 | 19.96 | **16.62** | **16.07** |
 
@@ -84,9 +84,9 @@ Qwen3-ASR-1.7B achieves the best published result on LibriSpeech `other`, GigaSp
 
 ## Multilingual ASR Benchmarks (WER ↓)
 
-The following results compare Qwen3-ASR against GLM-ASR-Nano-2512, Whisper-large-v3, and FunASR-MLT-Nano across open-source and internal multilingual benchmarks.
+The following results compare Qwen3-ASR against GLM-ASR-Nano-2512, Whisper-large-v3, and Fun-ASR-MLT-Nano across open-source and internal multilingual benchmarks.
 
-| Dataset | Languages | GLM-ASR-Nano-2512 | Whisper-large-v3 | FunASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
+| Dataset | Languages | GLM-ASR-Nano-2512 | Whisper-large-v3 | Fun-ASR-MLT-Nano | Qwen3-ASR-0.6B | Qwen3-ASR-1.7B |
 |---|---|---|---|---|---|---|
 | MLS | 8 (da, de, en, es, fr, it, pl, pt) | 13.32 | 8.62 | 28.70 | 13.19 | **8.55** |
 | CommonVoice | 13 (en, zh, yue, zh-TW, ar, de, es, fr, it, ja, ko, pt, ru) | 19.40 | 10.77 | 17.25 | 12.75 | **9.18** |
@@ -118,7 +118,7 @@ Qwen3-ASR-1.7B achieves **97.9%** average language identification accuracy. Qwen
 
 Qwen3-ASR-1.7B is evaluated on singing voice (isolated vocals) and full songs with background music (BGM). Results for Qwen3-ASR-0.6B are not available on these benchmarks.
 
-| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR-1.0 | Whisper-large-v3 | FunASR-MLT-Nano | Qwen3-ASR-1.7B |
+| Dataset | GPT-4o-Transcribe | Gemini-2.5-Pro | Doubao-ASR-1.0 | Whisper-large-v3 | Fun-ASR-MLT-Nano | Qwen3-ASR-1.7B |
 |---|---|---|---|---|---|---|
 | **Singing (isolated vocals)** | | | | | | |
 | M4Singer | 16.77 | 20.88 | 7.88 | 13.58 | 7.29 | **5.98** |

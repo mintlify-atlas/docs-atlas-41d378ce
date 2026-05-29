@@ -1,5 +1,5 @@
 ---
-title: "Installing Qwen3-ASR: pip, conda, and Source"
+title: "Installing Qwen3-ASR: pip, conda, Source, and Docker"
 sidebarTitle: "Installation"
 description: "Install the qwen-asr Python package via pip or conda, build from source, add FlashAttention 2, and download model weights for offline environments."
 ---
@@ -23,6 +23,8 @@ Key runtime dependencies (installed automatically by pip):
 - `accelerate==1.12.0`
 - `qwen-omni-utils`
 - `librosa`, `soundfile`, `sox` (audio I/O)
+- `nagisa==0.2.11`, `soynlp==0.0.493` (Japanese/Korean tokenisation)
+- `pytz` (timezone handling)
 - `gradio`, `flask` (web demo CLI commands)
 
 The optional `vllm` extra adds `vllm==0.14.0`.

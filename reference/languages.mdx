@@ -1,7 +1,7 @@
 ---
 title: "Supported Languages and Dialects in Qwen3-ASR"
 sidebarTitle: "Languages"
-description: "Full list of the 30 languages, 22 Chinese dialects, and 11 ForcedAligner languages supported by Qwen3-ASR, with code examples for language override and auto-detection."
+description: "Lists all 30 ASR languages, 22 Chinese dialects, and 11 ForcedAligner languages in Qwen3-ASR, with language-override and auto-detection code examples."
 ---
 
 Qwen3-ASR-1.7B and Qwen3-ASR-0.6B recognize 30 languages and 22 Chinese dialects in a single unified model — no separate language-specific weights are required. Language identification runs automatically whenever you do not specify a language. Qwen3-ForcedAligner-0.6B supports a subset of 11 languages for timestamp alignment. This page lists every supported language and dialect, explains how to pass them to the API, and describes auto-detection behavior.
@@ -198,4 +198,4 @@ The canonical format used throughout the `qwen-asr` package is:
 
 Examples: `"Chinese"`, `"English"`, `"Cantonese"`, `"Filipino"`, `"Macedonian"`.
 
-This normalization is applied automatically by `normalize_language_name()` before any language is passed to the model, so minor casing variations will not cause errors. However, completely unrecognized strings (e.g., `"zh"` or `"mandarin"`) will raise a `ValueError` at validation time.
+This normalization is applied automatically by `normalize_language_name()` before any language is passed to the model, so minor casing variations will not cause errors. However, completely unrecognized strings (e.g., `"zh"` or `"mandarin"`) will cause `validate_language()` to raise a `ValueError` because the normalized name is not present in `SUPPORTED_LANGUAGES`.

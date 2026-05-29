@@ -76,17 +76,9 @@ model = Qwen3ASRModel.from_pretrained(
     dtype=torch.bfloat16,
     device_map="cuda:0",
 )
-
-results = model.transcribe(
-    audio="https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav",
-)
-
+results = model.transcribe(audio="path/to/audio.wav")
 print(results[0].language)
 print(results[0].text)
 ```
 
 Replace `"qwen3-asr-finetuning-out/checkpoint-200"` with the path to whichever checkpoint you want to evaluate. The checkpoint number corresponds to the global training step at which it was saved.
-
-<Tip>
-To test on a local WAV file instead of a URL, pass a local path to `audio=`, for example `audio="path/to/audio.wav"`.
-</Tip>
