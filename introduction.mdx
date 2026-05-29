@@ -1,0 +1,87 @@
+---
+title: "Qwen3-ASR: Open-Source Multilingual ASR"
+sidebarTitle: "Introduction"
+description: "Qwen3-ASR is Alibaba Qwen's open-source multilingual ASR family supporting 52 languages and dialects, singing voice transcription, and word-level timestamps."
+---
+
+Qwen3-ASR is an open-source automatic speech recognition (ASR) package from the Alibaba Qwen team. Built on the Qwen3-Omni foundation model, it delivers state-of-the-art transcription accuracy across 30 languages and 22 Chinese dialects, handles speech, singing voice, and songs with background music, and ships with a production-ready Python package (`qwen-asr`) that supports both HuggingFace Transformers and vLLM backends.
+
+## What Is Qwen3-ASR
+
+Qwen3-ASR is a family of all-in-one ASR models that combine automatic language identification with high-accuracy speech recognition in a single forward pass. Released by Alibaba Qwen in January 2026, the `qwen-asr` PyPI package provides a unified Python API for loading any Qwen3-ASR checkpoint, running single or batch inference, streaming transcription, and generating word- or character-level timestamps via the companion forced-alignment model.
+
+<Note>
+  Qwen3-ASR-1.7B achieves state-of-the-art performance among open-source ASR models on public multilingual benchmarks and is competitive with the strongest proprietary commercial APIs — all with a fully open-source, self-hostable package.
+</Note>
+
+## Model Family
+
+The Qwen3-ASR release includes three model checkpoints, each with a distinct purpose.
+
+<CardGroup cols={3}>
+  <Card title="Qwen3-ASR-1.7B" icon="microphone" href="/reference/models">
+    The flagship model. Supports language identification and speech recognition for 30 languages and 22 Chinese dialects. Best accuracy; recommended for production workloads.
+  </Card>
+  <Card title="Qwen3-ASR-0.6B" icon="microphone-lines" href="/reference/models">
+    A lightweight, efficiency-optimised model reaching 2,000× throughput at a concurrency of 128. Ideal for latency-sensitive or resource-constrained deployments.
+  </Card>
+  <Card title="Qwen3-ForcedAligner-0.6B" icon="timeline" href="/reference/models">
+    A non-autoregressive forced-alignment model that predicts word- or character-level timestamps for up to 5 minutes of speech across 11 languages.
+  </Card>
+</CardGroup>
+
+## Key Features
+
+<CardGroup cols={2}>
+  <Card title="52 Languages & Dialects" icon="globe">
+    Covers 30 languages including Chinese, English, Japanese, Arabic, and Hindi, plus 22 Chinese dialects such as Cantonese, Sichuan, Wu, and Minnan. Language is identified automatically — no need to specify it upfront.
+  </Card>
+  <Card title="All Audio Types" icon="music">
+    Transcribes standard speech, singing voice, and full songs with background music (BGM). Qwen3-ASR-1.7B is the only open-source model with competitive song transcription performance.
+  </Card>
+  <Card title="Offline & Streaming" icon="bolt">
+    Both offline batch inference and streaming inference are supported within a single model. Streaming is available via the vLLM backend and the `qwen-asr-demo-streaming` CLI command.
+  </Card>
+  <Card title="Word-Level Timestamps" icon="clock">
+    Pair any ASR model with `Qwen3-ForcedAligner-0.6B` to get precise start and end times for every word or character. Timestamp accuracy surpasses existing E2E forced-alignment models.
+  </Card>
+  <Card title="Two Inference Backends" icon="server">
+    Choose between the HuggingFace Transformers backend for straightforward single-GPU usage, or the vLLM backend for maximum throughput, async serving, and OpenAI-compatible API endpoints.
+  </Card>
+  <Card title="Flexible Audio Inputs" icon="file-audio">
+    Pass audio as a local file path, HTTPS URL, base64 string, or a `(np.ndarray, sr)` tuple. All inputs are automatically resampled to 16 kHz mono internally.
+  </Card>
+</CardGroup>
+
+## Architecture Overview
+
+The Qwen3-ASR models are built on **Qwen3-Omni**, a multimodal foundation model. The audio encoder processes raw waveforms into acoustic features, which are fed into the language model decoder to produce a structured output containing the detected language and the transcribed text. This autoregressive design enables the model to use language-model reasoning to handle challenging acoustic conditions, accents, complex vocabulary, and mixed-language speech.
+
+`Qwen3-ForcedAligner-0.6B` uses a separate non-autoregressive (NAR) architecture. Given a speech segment and a known transcript, the aligner predicts the exact boundaries of each token within the audio, delivering millisecond-accurate timestamps without requiring a second full-inference pass.
+
+<Tip>
+  The `qwen-asr` package abstracts over both backends and both model families. You use the same `model.transcribe(...)` call regardless of which backend or checkpoint you choose.
+</Tip>
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Transcribe your first audio file in under 5 minutes with a minimal code example.
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Install `qwen-asr` via pip, set up a conda environment, or build from source.
+  </Card>
+  <Card title="Transformers Backend" icon="brain" href="/inference/transformers-backend">
+    Learn how to use the HuggingFace Transformers backend for single-GPU inference.
+  </Card>
+  <Card title="vLLM Backend" icon="gauge-high" href="/inference/vllm-backend">
+    Unlock maximum throughput and streaming with the vLLM backend.
+  </Card>
+  <Card title="Forced Aligner" icon="align-center" href="/inference/forced-aligner">
+    Generate word- and character-level timestamps with Qwen3-ForcedAligner-0.6B.
+  </Card>
+  <Card title="Model Reference" icon="book" href="/reference/models">
+    Full reference for all released checkpoints, supported languages, and inference modes.
+  </Card>
+</CardGroup>

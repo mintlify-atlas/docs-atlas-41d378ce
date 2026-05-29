@@ -1,0 +1,176 @@
+---
+title: "Qwen3-ASR Model Reference: 0.6B, 1.7B, and ForcedAligner"
+sidebarTitle: "Models"
+description: "Complete reference for the three Qwen3-ASR model variants — 1.7B, 0.6B, and ForcedAligner-0.6B — including capabilities, download instructions, and loading examples."
+---
+
+The Qwen3-ASR family consists of three released models built on the Qwen3-Omni foundation. Two autoregressive ASR models handle speech recognition, singing voice, and full songs across 52 languages and dialects, while a third non-autoregressive model provides precise timestamp alignment. This page describes each model's characteristics, how to download them, and how to load them from a local directory.
+
+## Model Comparison
+
+<CardGroup cols={3}>
+  <Card title="Qwen3-ASR-1.7B" icon="trophy" href="https://huggingface.co/Qwen/Qwen3-ASR-1.7B">
+    **1.7 billion parameters.** State-of-the-art open-source ASR. Recommended when transcription quality is the priority. Supports offline and streaming inference.
+  </Card>
+  <Card title="Qwen3-ASR-0.6B" icon="bolt" href="https://huggingface.co/Qwen/Qwen3-ASR-0.6B">
+    **0.6 billion parameters.** Accuracy-efficiency trade-off. Reaches 2000× throughput at concurrency 128. Supports offline and streaming inference.
+  </Card>
+  <Card title="Qwen3-ForcedAligner-0.6B" icon="clock" href="https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B">
+    **0.6 billion parameters.** Non-autoregressive forced aligner. Returns word- or character-level timestamps for up to 5 minutes of speech in 11 languages.
+  </Card>
+</CardGroup>
+
+| Model | Params | Inference Mode | Audio Types | HuggingFace |
+|---|---|---|---|---|
+| Qwen3-ASR-1.7B | 1.7B | Offline + Streaming | Speech, Singing Voice, Songs with BGM | [Qwen/Qwen3-ASR-1.7B](https://huggingface.co/Qwen/Qwen3-ASR-1.7B) |
+| Qwen3-ASR-0.6B | 0.6B | Offline + Streaming | Speech, Singing Voice, Songs with BGM | [Qwen/Qwen3-ASR-0.6B](https://huggingface.co/Qwen/Qwen3-ASR-0.6B) |
+| Qwen3-ForcedAligner-0.6B | 0.6B | NAR (Non-autoregressive) | Speech | [Qwen/Qwen3-ForcedAligner-0.6B](https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B) |
+
+---
+
+## Qwen3-ASR-1.7B
+
+Qwen3-ASR-1.7B is the flagship model in the series. It achieves state-of-the-art performance among open-source ASR models and is competitive with the strongest proprietary commercial APIs across English, Chinese, and multilingual benchmarks.
+
+Key highlights:
+- **English**: 1.63 / 3.38 WER on LibriSpeech clean/other — best published result among open-source models on the `other` split.
+- **Chinese**: 4.97 / 5.88 WER on WenetSpeech net/meeting — top performance across Mandarin test sets.
+- **Multilingual**: 8.55 average WER across 8 MLS languages; 4.90 across 12 Fleurs languages.
+- **Singing**: 5.98 WER on M4Singer — best among all compared models, including proprietary APIs.
+- **Language ID**: 97.9% average accuracy across MLS, CommonVoice, MLC-SLM, and Fleurs.
+- **Streaming**: 1.95 / 4.51 WER on LibriSpeech in streaming mode — same single model, no re-training needed.
+
+<Tip>
+Use Qwen3-ASR-1.7B when transcription accuracy is your primary concern, especially for challenging conditions such as accented speech, dialects, noisy audio, tongue twisters, or singing.
+</Tip>
+
+---
+
+## Qwen3-ASR-0.6B
+
+Qwen3-ASR-0.6B is optimized for high-throughput scenarios where efficiency matters. It shares the same architecture and feature set as the 1.7B model but at a fraction of the compute cost.
+
+Key highlights:
+- **Throughput**: Reaches **2000× real-time throughput** at a concurrency of 128 requests, making it suitable for large-scale batch processing pipelines.
+- **Quality**: Still competitive with Whisper-large-v3 on most benchmarks.
+- **Streaming**: Fully supports unified offline and streaming inference with a single model.
+- **Audio types**: Handles speech, singing voice, and songs with background music — identical to the 1.7B model.
+
+<Tip>
+Use Qwen3-ASR-0.6B for production services with high concurrency requirements, or when GPU memory is constrained and throughput is more important than marginal accuracy gains.
+</Tip>
+
+---
+
+## Qwen3-ForcedAligner-0.6B
+
+Qwen3-ForcedAligner-0.6B is a novel non-autoregressive (NAR) model that aligns a known text transcript to its corresponding audio and returns word- or character-level timestamps. It is not a general-purpose transcription model — it requires both audio and text as input.
+
+Key highlights:
+- **Languages supported**: Chinese, English, Cantonese, French, German, Italian, Japanese, Korean, Portuguese, Russian, Spanish (11 languages).
+- **Audio length**: Handles up to 5 minutes of speech per call.
+- **Accuracy**: Average AAS of 42.9 ms on MFA-Labeled Raw benchmarks — far surpassing Monotonic-Aligner (161.1 ms), NFA (129.8 ms), and WhisperX (133.2 ms).
+- **Long audio**: On MFA-Labeled Concat-300s (5-minute clips), achieves 52.9 ms average AAS versus 2708.4 ms for WhisperX and 246.7 ms for NFA.
+
+<Note>
+The ForcedAligner requires that you already have the transcript text. It aligns the text to the audio rather than generating the transcript from scratch. To get both a transcript and timestamps in one call, pass `forced_aligner="Qwen/Qwen3-ForcedAligner-0.6B"` when loading `Qwen3ASRModel`.
+</Note>
+
+---
+
+## Downloading Models
+
+Model weights are downloaded automatically when you use a HuggingFace repository ID in the `qwen-asr` package or vLLM. If your runtime environment does not allow downloads during execution, use the commands below to manually save the weights to a local directory.
+
+<CodeGroup>
+
+```bash HuggingFace CLI
+pip install -U "huggingface_hub[cli]"
+
+huggingface-cli download Qwen/Qwen3-ASR-1.7B --local-dir ./Qwen3-ASR-1.7B
+huggingface-cli download Qwen/Qwen3-ASR-0.6B --local-dir ./Qwen3-ASR-0.6B
+huggingface-cli download Qwen/Qwen3-ForcedAligner-0.6B --local-dir ./Qwen3-ForcedAligner-0.6B
+```
+
+```bash ModelScope CLI
+# Recommended for users in Mainland China
+pip install -U modelscope
+
+modelscope download --model Qwen/Qwen3-ASR-1.7B --local_dir ./Qwen3-ASR-1.7B
+modelscope download --model Qwen/Qwen3-ASR-0.6B --local_dir ./Qwen3-ASR-0.6B
+modelscope download --model Qwen/Qwen3-ForcedAligner-0.6B --local_dir ./Qwen3-ForcedAligner-0.6B
+```
+
+</CodeGroup>
+
+---
+
+## Loading from a Local Directory
+
+Once the weights are on disk, pass the local path instead of the HuggingFace repository ID. The API is identical.
+
+<CodeGroup>
+
+```python Transformers backend
+import torch
+from qwen_asr import Qwen3ASRModel
+
+model = Qwen3ASRModel.from_pretrained(
+    "./Qwen3-ASR-1.7B",       # local directory
+    dtype=torch.bfloat16,
+    device_map="cuda:0",
+    max_inference_batch_size=32,
+    max_new_tokens=256,
+)
+
+results = model.transcribe(
+    audio="path/to/audio.wav",
+    language=None,            # None = automatic language detection
+)
+
+print(results[0].language)
+print(results[0].text)
+```
+
+```python vLLM backend
+import torch
+from qwen_asr import Qwen3ASRModel
+
+if __name__ == "__main__":
+    model = Qwen3ASRModel.LLM(
+        model="./Qwen3-ASR-1.7B",   # local directory
+        gpu_memory_utilization=0.7,
+        max_inference_batch_size=128,
+        max_new_tokens=4096,
+    )
+
+    results = model.transcribe(
+        audio="path/to/audio.wav",
+        language=None,
+    )
+
+    print(results[0].language)
+    print(results[0].text)
+```
+
+```python ForcedAligner standalone
+import torch
+from qwen_asr import Qwen3ForcedAligner
+
+model = Qwen3ForcedAligner.from_pretrained(
+    "./Qwen3-ForcedAligner-0.6B",   # local directory
+    dtype=torch.bfloat16,
+    device_map="cuda:0",
+)
+
+results = model.align(
+    audio="path/to/audio.wav",
+    text="甚至出现交易几乎停滞的情况。",
+    language="Chinese",
+)
+
+for token in results[0]:
+    print(token.text, token.start_time, token.end_time)
+```
+
+</CodeGroup>

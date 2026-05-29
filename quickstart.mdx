@@ -1,47 +1,181 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get Started with Qwen3-ASR in 5 Minutes"
+sidebarTitle: "Quickstart"
+description: "Install qwen-asr, load Qwen3-ASR-1.7B, and transcribe your first audio file with automatic language detection in just a few lines of Python."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
+This guide walks you through installing the `qwen-asr` package, loading a model, and running your first transcription — all in about 5 minutes. By the end you will have working code that accepts any audio URL or local file, automatically detects the spoken language, and returns the full transcript. The same API works for both the lightweight 0.6B and the flagship 1.7B checkpoints.
 
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
+<Note>
+  Qwen3-ASR requires a CUDA-capable GPU. The 1.7B model fits comfortably in 8 GB of VRAM with `torch.bfloat16`. The 0.6B model runs in around 3 GB of VRAM under the same dtype.
+</Note>
 
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+## Steps
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+  <Step title="Install the package">
+    Install `qwen-asr` from PyPI. The base installation pulls in the HuggingFace Transformers backend and all required runtime dependencies.
 
     ```bash
-    npm install your-package
+    pip install -U qwen-asr
+    ```
+
+    If you want the vLLM backend for faster batch inference and streaming support, install the optional extra instead:
+
+    ```bash
+    pip install -U qwen-asr[vllm]
+    ```
+
+    <Tip>
+      We recommend creating a fresh conda environment first to avoid dependency conflicts. See the [Installation guide](/installation) for a step-by-step environment setup.
+    </Tip>
+  </Step>
+
+  <Step title="Load a model">
+    Choose either the Transformers backend (simple, single-GPU) or the vLLM backend (high-throughput, streaming). Both expose the same `model.transcribe(...)` interface.
+
+    <CodeGroup>
+      ```python Transformers backend
+      import torch
+      from qwen_asr import Qwen3ASRModel
+
+      model = Qwen3ASRModel.from_pretrained(
+          "Qwen/Qwen3-ASR-1.7B",
+          dtype=torch.bfloat16,
+          device_map="cuda:0",
+          # attn_implementation="flash_attention_2",  # optional, requires flash-attn
+          max_inference_batch_size=32,  # set -1 for unlimited; lower values reduce OOM risk
+          max_new_tokens=256,           # increase for very long audio
+      )
+      ```
+
+      ```python vLLM backend
+      import torch
+      from qwen_asr import Qwen3ASRModel
+
+      if __name__ == '__main__':
+          model = Qwen3ASRModel.LLM(
+              model="Qwen/Qwen3-ASR-1.7B",
+              gpu_memory_utilization=0.7,
+              max_inference_batch_size=128,  # set -1 for unlimited
+              max_new_tokens=4096,           # increase for very long audio
+          )
+      ```
+    </CodeGroup>
+
+    Model weights are downloaded automatically from HuggingFace on first use. For offline environments, see [Downloading model weights manually](/installation#downloading-model-weights-manually).
+  </Step>
+
+  <Step title="Transcribe audio">
+    Call `model.transcribe()` with a URL, local path, base64 string, or a `(np.ndarray, sr)` tuple. Pass a list to run batch inference.
+
+    ```python
+    # Single file — automatic language detection
+    results = model.transcribe(
+        audio="https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav",
+        language=None,  # set e.g. "English" to skip auto-detection
+    )
+    ```
+
+    ```python
+    # Batch inference — mix URLs and local paths freely
+    results = model.transcribe(
+        audio=[
+            "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_zh.wav",
+            "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav",
+        ],
+        language=["Chinese", "English"],  # or None for auto-detection per file
+    )
     ```
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
 
-    ```bash
-    your-cli init
+  <Step title="Read the results">
+    Each element of the returned list has a `.language` and a `.text` attribute.
+
+    ```python
+    # Single result
+    print(results[0].language)  # e.g. "English"
+    print(results[0].text)      # e.g. "Hello, this is a test."
+
+    # Batch results
+    for r in results:
+        print(r.language, r.text)
     ```
-  </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
 
-    ```bash
-    your-cli start
+    The complete single-file example from start to finish:
+
+    ```python
+    import torch
+    from qwen_asr import Qwen3ASRModel
+
+    model = Qwen3ASRModel.from_pretrained(
+        "Qwen/Qwen3-ASR-1.7B",
+        dtype=torch.bfloat16,
+        device_map="cuda:0",
+        max_inference_batch_size=32,
+        max_new_tokens=256,
+    )
+
+    results = model.transcribe(
+        audio="https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav",
+        language=None,
+    )
+
+    print(results[0].language)
+    print(results[0].text)
     ```
   </Step>
 </Steps>
 
-<Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
+## Parsing raw vLLM server output
 
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
-</Tip>
+When you query a deployed vLLM server directly via HTTP (for example, through the OpenAI chat completions endpoint), the model returns a raw string. Use `parse_asr_output` to split it into `(language, text)`:
+
+```python
+import requests
+from qwen_asr import parse_asr_output
+
+url = "http://localhost:8000/v1/chat/completions"
+headers = {"Content-Type": "application/json"}
+
+data = {
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "audio_url",
+                    "audio_url": {
+                        "url": "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav"
+                    },
+                }
+            ],
+        }
+    ]
+}
+
+response = requests.post(url, headers=headers, json=data, timeout=300)
+response.raise_for_status()
+content = response.json()['choices'][0]['message']['content']
+
+language, text = parse_asr_output(content)
+print(language)
+print(text)
+```
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Transformers Backend" icon="brain" href="/inference/transformers-backend">
+    Deep-dive into batch inference, FlashAttention 2, and timestamp extraction with the Transformers backend.
+  </Card>
+  <Card title="vLLM Backend" icon="gauge-high" href="/inference/vllm-backend">
+    Configure GPU memory utilisation, async serving, and the OpenAI-compatible REST API.
+  </Card>
+  <Card title="Forced Aligner" icon="align-center" href="/inference/forced-aligner">
+    Add word- and character-level timestamps to any transcription.
+  </Card>
+  <Card title="Installation" icon="download" href="/installation">
+    Set up conda environments, install from source, and manage model weights.
+  </Card>
+</CardGroup>

@@ -1,0 +1,327 @@
+---
+title: "Qwen3-ASR CLI Reference: demo, streaming, and serve"
+sidebarTitle: "CLI Reference"
+description: "Complete flag reference and usage examples for the three Qwen3-ASR CLI commands: qwen-asr-demo, qwen-asr-demo-streaming, and qwen-asr-serve."
+---
+
+The `qwen-asr` package installs three command-line entry points that cover the main deployment scenarios: an interactive Gradio web UI, a minimal Flask-based streaming demo, and a vLLM-powered inference server. This page documents every flag and provides ready-to-run examples for each command.
+
+<Note>
+All three commands are installed automatically when you run `pip install qwen-asr`. The vLLM backend (`qwen-asr-demo --backend vllm` and `qwen-asr-serve`) additionally requires `pip install qwen-asr[vllm]`.
+</Note>
+
+---
+
+<Tabs>
+  <Tab title="qwen-asr-demo">
+
+## qwen-asr-demo
+
+Launches a Gradio web UI demo backed by either the `transformers` or `vllm` inference backend. The UI lets users upload audio, choose a language, and optionally enable timestamp visualization when a ForcedAligner checkpoint is provided.
+
+### Flag Reference
+
+<ParamField path="--asr-checkpoint" type="string" required>
+  Path to a local model directory or a HuggingFace repository ID for the Qwen3-ASR model.
+
+  **Example:** `Qwen/Qwen3-ASR-1.7B` or `./Qwen3-ASR-1.7B`
+</ParamField>
+
+<ParamField path="--aligner-checkpoint" type="string">
+  Path to a local directory or HuggingFace repository ID for the `Qwen3-ForcedAligner-0.6B` model. Optional. When provided, the UI displays a timestamps panel and a visualization button.
+
+  **Example:** `Qwen/Qwen3-ForcedAligner-0.6B`
+</ParamField>
+
+<ParamField path="--backend" type="string" default="transformers">
+  Inference backend for the ASR model. Accepted values: `transformers`, `vllm`.
+</ParamField>
+
+<ParamField path="--cuda-visible-devices" type="string" default="0">
+  Sets `CUDA_VISIBLE_DEVICES` for the demo process. Use a comma-separated list of GPU indices (e.g., `0` or `1`). Because vLLM does not follow the `cuda:0` device selection style, this flag is the recommended way to control which GPU is used.
+</ParamField>
+
+<ParamField path="--backend-kwargs" type="string">
+  JSON dict of backend-specific keyword arguments passed to the model loader, excluding the checkpoint path. Merged over sensible defaults.
+
+  **Transformers default:** `{"device_map": "cuda:0", "dtype": "bfloat16", "max_inference_batch_size": 4, "max_new_tokens": 512}`
+
+  **vLLM default:** `{"gpu_memory_utilization": 0.8, "max_inference_batch_size": 4, "max_new_tokens": 4096}`
+</ParamField>
+
+<ParamField path="--aligner-kwargs" type="string">
+  JSON dict of keyword arguments for the ForcedAligner model loader. Only used when `--aligner-checkpoint` is set.
+
+  **Default:** `{"dtype": "bfloat16", "device_map": "cuda:0"}`
+</ParamField>
+
+<ParamField path="--ip" type="string" default="0.0.0.0">
+  Server bind IP address for the Gradio server.
+</ParamField>
+
+<ParamField path="--port" type="integer" default="8000">
+  Server port for the Gradio server.
+</ParamField>
+
+<ParamField path="--concurrency" type="integer" default="16">
+  Gradio queue concurrency limit — the maximum number of requests processed simultaneously.
+</ParamField>
+
+<ParamField path="--share / --no-share" type="boolean" default="false">
+  Whether to create a public Gradio sharing link. Disabled by default.
+</ParamField>
+
+<ParamField path="--ssl-certfile" type="string">
+  Path to an SSL certificate file (PEM format) for serving over HTTPS. Required to avoid browser microphone permission issues when accessed remotely.
+</ParamField>
+
+<ParamField path="--ssl-keyfile" type="string">
+  Path to the SSL private key file (PEM format) matching `--ssl-certfile`.
+</ParamField>
+
+<ParamField path="--ssl-verify / --no-ssl-verify" type="boolean" default="true">
+  Whether to verify the SSL certificate. Pass `--no-ssl-verify` when using a self-signed certificate.
+</ParamField>
+
+### Usage Examples
+
+<CodeGroup>
+
+```bash Transformers backend (minimal)
+qwen-asr-demo \
+  --asr-checkpoint Qwen/Qwen3-ASR-1.7B \
+  --backend transformers \
+  --cuda-visible-devices 0 \
+  --ip 0.0.0.0 --port 8000
+```
+
+```bash vLLM backend + ForcedAligner
+qwen-asr-demo \
+  --asr-checkpoint Qwen/Qwen3-ASR-1.7B \
+  --aligner-checkpoint Qwen/Qwen3-ForcedAligner-0.6B \
+  --backend vllm \
+  --cuda-visible-devices 0 \
+  --backend-kwargs '{"gpu_memory_utilization":0.7,"max_inference_batch_size":8,"max_new_tokens":2048}' \
+  --aligner-kwargs '{"device_map":"cuda:0","dtype":"bfloat16"}' \
+  --ip 0.0.0.0 --port 8000
+```
+
+```bash Transformers backend + ForcedAligner
+qwen-asr-demo \
+  --asr-checkpoint Qwen/Qwen3-ASR-1.7B \
+  --aligner-checkpoint Qwen/Qwen3-ForcedAligner-0.6B \
+  --backend transformers \
+  --cuda-visible-devices 0 \
+  --backend-kwargs '{"device_map":"cuda:0","dtype":"bfloat16","max_inference_batch_size":8,"max_new_tokens":256}' \
+  --aligner-kwargs '{"device_map":"cuda:0","dtype":"bfloat16"}' \
+  --ip 0.0.0.0 --port 8000
+```
+
+```bash HTTPS with self-signed certificate
+# Step 1: Generate a self-signed certificate valid for 365 days
+openssl req -x509 -newkey rsa:2048 \
+  -keyout key.pem -out cert.pem \
+  -days 365 -nodes \
+  -subj "/CN=localhost"
+
+# Step 2: Launch with HTTPS
+qwen-asr-demo \
+  --asr-checkpoint Qwen/Qwen3-ASR-1.7B \
+  --backend transformers \
+  --cuda-visible-devices 0 \
+  --ip 0.0.0.0 --port 8000 \
+  --ssl-certfile cert.pem \
+  --ssl-keyfile key.pem \
+  --no-ssl-verify
+```
+
+```bash Flash Attention 2 (transformers)
+# Override backend kwargs to enable flash_attention_2
+qwen-asr-demo \
+  --asr-checkpoint Qwen/Qwen3-ASR-1.7B \
+  --backend transformers \
+  --cuda-visible-devices 0 \
+  --backend-kwargs '{"device_map":"cuda:0","dtype":"bfloat16","attn_implementation":"flash_attention_2"}' \
+  --ip 0.0.0.0 --port 8000
+```
+
+</CodeGroup>
+
+After launching, open `http://<your-ip>:8000` (or `https://` when using SSL) in your browser, or use port forwarding in VS Code to access it locally.
+
+<Note>
+Timestamps are only shown in the UI when `--aligner-checkpoint` is provided. Without it, the timestamps panel is hidden automatically.
+</Note>
+
+  </Tab>
+  <Tab title="qwen-asr-demo-streaming">
+
+## qwen-asr-demo-streaming
+
+Launches a minimal Flask-based streaming web demo. The browser captures microphone audio, resamples it to 16,000 Hz, and continuously pushes PCM chunks to the model for real-time transcription. This command requires the vLLM backend — install with `pip install qwen-asr[vllm]`.
+
+<Note>
+Streaming inference does not support batch processing or timestamp generation. Use `qwen-asr-demo` if you need those features.
+</Note>
+
+### Flag Reference
+
+<ParamField path="--asr-model-path" type="string" default="Qwen/Qwen3-ASR-1.7B">
+  Model name (HuggingFace repository ID) or path to a local model directory.
+</ParamField>
+
+<ParamField path="--gpu-memory-utilization" type="float" default="0.8">
+  Fraction of GPU memory to allocate for the vLLM engine (0.0 – 1.0).
+</ParamField>
+
+<ParamField path="--host" type="string" default="0.0.0.0">
+  Host address for the Flask server to bind to.
+</ParamField>
+
+<ParamField path="--port" type="integer" default="8000">
+  Port for the Flask server.
+</ParamField>
+
+<ParamField path="--unfixed-chunk-num" type="integer" default="4">
+  Number of unfixed audio chunks retained in the streaming context window.
+</ParamField>
+
+<ParamField path="--unfixed-token-num" type="integer" default="5">
+  Number of unfixed tokens retained at the streaming boundary.
+</ParamField>
+
+<ParamField path="--chunk-size-sec" type="float" default="1.0">
+  Duration of each pushed audio chunk in seconds.
+</ParamField>
+
+### Usage Example
+
+```bash
+qwen-asr-demo-streaming \
+  --asr-model-path Qwen/Qwen3-ASR-1.7B \
+  --gpu-memory-utilization 0.9 \
+  --host 0.0.0.0 \
+  --port 8000
+```
+
+After launching, open `http://<your-ip>:8000` in your browser. Click **Start** to begin microphone capture and real-time transcription. The current transcript and detected language update continuously as audio is received.
+
+  </Tab>
+  <Tab title="qwen-asr-serve">
+
+## qwen-asr-serve
+
+Starts a vLLM OpenAI-compatible inference server for Qwen3-ASR. This command is a thin wrapper around `vllm serve` — it registers the Qwen3-ASR model architecture and then passes all arguments through to the vLLM CLI unchanged. Every argument supported by `vllm serve` is also accepted here.
+
+Requires `pip install qwen-asr[vllm]`.
+
+### Usage Examples
+
+```bash Basic server on port 8000
+qwen-asr-serve Qwen/Qwen3-ASR-1.7B \
+  --gpu-memory-utilization 0.8 \
+  --host 0.0.0.0 \
+  --port 8000
+```
+
+```bash 0.6B model with higher GPU utilization
+qwen-asr-serve Qwen/Qwen3-ASR-0.6B \
+  --gpu-memory-utilization 0.9 \
+  --host 0.0.0.0 \
+  --port 8000
+```
+
+```bash Local model directory
+qwen-asr-serve ./Qwen3-ASR-1.7B \
+  --gpu-memory-utilization 0.8 \
+  --host 0.0.0.0 \
+  --port 8000
+```
+
+### Sending requests to the server
+
+Once the server is running, you can send audio for transcription using the standard OpenAI chat completions format or the OpenAI audio transcriptions API.
+
+<CodeGroup>
+
+```python Python (requests)
+import requests
+
+url = "http://localhost:8000/v1/chat/completions"
+headers = {"Content-Type": "application/json"}
+
+data = {
+    "messages": [
+        {
+            "role": "user",
+            "content": [
+                {
+                    "type": "audio_url",
+                    "audio_url": {
+                        "url": "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav"
+                    },
+                }
+            ],
+        }
+    ]
+}
+
+response = requests.post(url, headers=headers, json=data, timeout=300)
+response.raise_for_status()
+content = response.json()["choices"][0]["message"]["content"]
+print(content)
+
+# Optionally parse the structured ASR output
+from qwen_asr import parse_asr_output
+language, text = parse_asr_output(content)
+print(language)
+print(text)
+```
+
+```python Python (OpenAI SDK — transcriptions)
+import httpx
+from openai import OpenAI
+
+client = OpenAI(
+    base_url="http://localhost:8000/v1",
+    api_key="EMPTY",
+)
+
+audio_url = "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav"
+audio_file = httpx.get(audio_url).content
+
+transcription = client.audio.transcriptions.create(
+    model="Qwen/Qwen3-ASR-1.7B",
+    file=audio_file,
+)
+print(transcription.text)
+```
+
+```bash cURL
+curl http://localhost:8000/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "audio_url",
+            "audio_url": {
+              "url": "https://qianwen-res.oss-cn-beijing.aliyuncs.com/Qwen3-ASR-Repo/asr_en.wav"
+            }
+          }
+        ]
+      }
+    ]
+  }'
+```
+
+</CodeGroup>
+
+<Tip>
+`qwen-asr-serve` passes all arguments directly to `vllm serve`. Refer to the [vLLM documentation](https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html) for the full list of supported flags such as `--max-model-len`, `--tensor-parallel-size`, `--dtype`, and more.
+</Tip>
+
+  </Tab>
+</Tabs>

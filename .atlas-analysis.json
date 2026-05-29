@@ -1,0 +1,92 @@
+{
+  "projectType": "ai-ml",
+  "projectName": "Qwen3-ASR",
+  "projectDescription": "An open-source multilingual automatic speech recognition toolkit from Alibaba's Qwen team, supporting 52 languages and dialects with offline/streaming inference, language detection, and forced alignment via a Python package and CLI.",
+  "theme": "luma",
+  "primaryColor": "#6366F1",
+  "lightColor": "#818CF8",
+  "darkColor": "#4338CA",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "installation"
+            ]
+          },
+          {
+            "group": "Inference",
+            "pages": [
+              "inference/transformers-backend",
+              "inference/vllm-backend",
+              "inference/streaming",
+              "inference/forced-aligner"
+            ]
+          },
+          {
+            "group": "Deployment",
+            "pages": [
+              "deployment/vllm-serving",
+              "deployment/web-demo",
+              "deployment/docker",
+              "deployment/dashscope-api"
+            ]
+          },
+          {
+            "group": "Fine-Tuning",
+            "pages": [
+              "finetuning/overview",
+              "finetuning/data-format",
+              "finetuning/training"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/models",
+              "reference/languages",
+              "reference/evaluation",
+              "reference/cli"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Multilingual ASR for 52 languages and dialects (30 languages + 22 Chinese dialects)",
+    "Offline and streaming unified inference with a single model",
+    "Automatic language identification alongside transcription",
+    "Qwen3-ForcedAligner for word/character-level timestamp prediction in 11 languages",
+    "Two inference backends: HuggingFace Transformers and vLLM",
+    "Support for speech, singing voice, and songs with background music",
+    "OpenAI-compatible API via vLLM serving",
+    "Gradio and Flask web demo CLIs included",
+    "Long audio transcription with automatic chunking (up to 1200s for ASR, 180s for alignment)",
+    "Fine-tuning support via JSONL data and multi-GPU torchrun"
+  ],
+  "publicApiSurface": [
+    "Qwen3ASRModel.from_pretrained(pretrained_model_name_or_path, ...)",
+    "Qwen3ASRModel.LLM(model, ...)",
+    "Qwen3ASRModel.transcribe(audio, context, language, return_time_stamps)",
+    "Qwen3ASRModel.init_streaming_state(context, language, chunk_size_sec, ...)",
+    "Qwen3ASRModel.streaming_transcribe(pcm16k, state)",
+    "Qwen3ASRModel.finish_streaming_transcribe(state)",
+    "Qwen3ASRModel.get_supported_languages()",
+    "Qwen3ForcedAligner.from_pretrained(pretrained_model_name_or_path, ...)",
+    "Qwen3ForcedAligner.align(audio, text, language)",
+    "Qwen3ForcedAligner.get_supported_languages()",
+    "parse_asr_output(raw, user_language)",
+    "ASRTranscription (dataclass: language, text, time_stamps)",
+    "ForcedAlignResult (dataclass: items -> List[ForcedAlignItem])",
+    "ForcedAlignItem (dataclass: text, start_time, end_time)",
+    "CLI: qwen-asr-demo",
+    "CLI: qwen-asr-demo-streaming",
+    "CLI: qwen-asr-serve"
+  ]
+}

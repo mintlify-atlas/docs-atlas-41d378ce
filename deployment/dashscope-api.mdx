@@ -1,0 +1,45 @@
+---
+title: "Use Qwen3-ASR via the DashScope Cloud API"
+sidebarTitle: "DashScope API"
+description: "Access Qwen3-ASR through Alibaba Cloud's DashScope service with the Real-time API for live transcription or the FileTrans API for file-based jobs."
+---
+
+DashScope is Alibaba Cloud's model-serving platform and offers Qwen3-ASR as a managed cloud API. If you prefer not to provision GPU hardware yourself, DashScope lets you transcribe audio via a simple API call without running any local inference infrastructure.
+
+## Available APIs
+
+Qwen3-ASR is available through two distinct DashScope APIs, each suited to a different use case:
+
+<CardGroup cols={2}>
+  <Card title="Real-time API" icon="microphone" href="https://www.alibabacloud.com/help/en/model-studio/qwen-real-time-speech-recognition">
+    Low-latency, streaming speech recognition designed for live audio feeds. Ideal for applications like live captioning, voice assistants, and real-time transcription of calls or meetings.
+  </Card>
+  <Card title="FileTrans API" icon="file-audio" href="https://www.alibabacloud.com/help/en/model-studio/qwen-speech-recognition">
+    Asynchronous, file-based transcription for pre-recorded audio. Suited for batch processing, podcast transcription, and workflows where latency is not a concern.
+  </Card>
+</CardGroup>
+
+## API Documentation
+
+Full parameter references, authentication guides, and code samples are available in the official DashScope documentation. Choose the link that matches your region:
+
+| API | Documentation (Mainland China) | Documentation (International) |
+|---|---|---|
+| Real-time API | [help.aliyun.com (CN)](https://help.aliyun.com/zh/model-studio/qwen-real-time-speech-recognition) | [alibabacloud.com (EN)](https://www.alibabacloud.com/help/en/model-studio/qwen-real-time-speech-recognition) |
+| FileTrans API | [help.aliyun.com (CN)](https://help.aliyun.com/zh/model-studio/qwen-speech-recognition) | [alibabacloud.com (EN)](https://www.alibabacloud.com/help/en/model-studio/qwen-speech-recognition) |
+
+## Choosing the Right API
+
+**Use the Real-time API when:**
+- You need transcription output within milliseconds of speech.
+- Your audio source is a microphone stream, phone call, or live broadcast.
+- Your application needs to react to transcription results as they are produced.
+
+**Use the FileTrans API when:**
+- You have pre-recorded audio files to transcribe in bulk.
+- Turnaround time of seconds to minutes is acceptable.
+- You want a simple submit-and-poll workflow without managing a persistent connection.
+
+<Note>
+The DashScope API is a commercial cloud service managed by Alibaba Cloud. It is entirely separate from the self-hosted deployment options described in the rest of this documentation. Using the API requires a DashScope account and API key — no GPU hardware on your end is needed.
+</Note>
